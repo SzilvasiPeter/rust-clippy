@@ -652,8 +652,10 @@ declare_clippy_lint! {
     ///
     /// ### Good example
     /// ```no_run
+    /// use std::process;
+    ///
     /// fn main() {
-    ///     std::process::exit(0);
+    ///     process::exit(0);
     /// }
     /// ```
     ///
@@ -3088,7 +3090,7 @@ declare_clippy_lint! {
     /// ```ignore
     /// None
     /// ```
-    #[clippy::version = "1.99.0"]
+    #[clippy::version = "1.100.0"]
     pub OPTION_ZIP_NONE,
     suspicious,
     "calling `.zip(None)` on an `Option` always returns `None`"
@@ -3461,15 +3463,11 @@ declare_clippy_lint! {
     ///
     /// ### Example
     /// ```no_run
-    /// fn main() {
-    ///     let x = String::from("hello world").repeat(1);
-    /// }
+    /// let x = String::from("hello world").repeat(1);
     /// ```
     /// Use instead:
     /// ```no_run
-    /// fn main() {
-    ///     let x = String::from("hello world").clone();
-    /// }
+    /// let x = String::from("hello world").clone();
     /// ```
     #[clippy::version = "1.47.0"]
     pub REPEAT_ONCE,
@@ -5526,7 +5524,7 @@ impl Methods {
                                 && let body = cx.tcx.hir_body(arg.body)
                                 && let [param] = body.params =>
                         {
-                            string_lit_chars_any::check(cx, expr, recv, param, peel_blocks(&body.value), self.msrv);
+                            string_lit_chars_any::check(cx, expr, recv, param, peel_blocks(body.value), self.msrv);
                         },
                         Some((sym::map, _, [map_arg], _, map_call_span)) => {
                             map_all_any_identity::check(cx, expr, recv, map_call_span, map_arg, call_span, arg, "any");
@@ -6127,7 +6125,7 @@ impl Methods {
 
             // Those methods do their own method name checking as they deal with multiple methods.
             or_fun_call::check(cx, expr, method_span, path.ident.name, recv, args, self.msrv);
-            unnecessary_to_owned::check(cx, expr, path.ident.name, recv, args, self.msrv);
+            unnecessary_to_owned::check(cx, expr, path.ident.name, call_span, recv, args, self.msrv);
 
             match (path.ident.name, args) {
                 (sym::clone, []) => {

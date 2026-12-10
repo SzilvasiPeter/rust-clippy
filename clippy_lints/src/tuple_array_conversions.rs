@@ -202,7 +202,7 @@ impl LateLintPass<'_> for TupleArrayConversions {
                     && match *cx.typeck_results().expr_ty(e).kind() {
                         ty::Array(dst_ty, _) => dst_ty == src_ty,
                         ty::Tuple(dst_tys) => dst_tys.iter().all(|ty| src_ty == ty),
-                        __ => false,
+                        _ => false,
                     }
                     && ctxt == id_parent_pat.span.ctxt()
                     // Check that each binding is used at most once.
@@ -285,7 +285,7 @@ fn find_binding_use_scope<'tcx>(
                     Some((_, Node::ImplItem(i))) if let ImplItemKind::Fn(_, body) = i.kind => body,
                     _ => break None,
                 };
-                break Some(BindingUseRange::Param(&tcx.hir_body(body).value));
+                break Some(BindingUseRange::Param(tcx.hir_body(body).value));
             },
             Some((_, Node::LetStmt(_)))
                 if let Some((id, Node::Stmt(_))) = iter.next()
